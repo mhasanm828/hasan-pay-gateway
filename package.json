@@ -1,0 +1,1 @@
+{"description":"Test-mode payment gateway prototype: merchant signup, bKash/Nagad checkout, TrxID verify, webhook, dashboard. No real money.","engines":{"node":">=18"},"license":"MIT","main":"src/server.js","name":"hasan-pay-gateway","scripts":{"start":"node src/server.js","test":"node --test test/gateway.test.js"},"type":"commonjs","version":"0.1.0"}
