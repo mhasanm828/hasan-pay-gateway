@@ -27,7 +27,7 @@ async function fireWebhook(pay){
   db.webhooks.push(rec); save(); return rec;
 }
 
-const server = http.createServer(async (req,res)=>{
+const handler = async (req,res)=>{
   if(rateLimit(req,res)) return;
   const u = new URL(req.url,'http://x'), p=u.pathname;
   // ---- pages ----
@@ -92,7 +92,8 @@ const server = http.createServer(async (req,res)=>{
     const b=await body(req); if(b.webhookUrl && !/^https?:\/\//.test(b.webhookUrl)) return send(res,400,{error:'webhookUrl must be http(s)'});
     m.webhookUrl=b.webhookUrl||''; save(); return send(res,200,{ok:true}); }
   send(res,404,{error:'not found'});
-});
+};
+const server = http.createServer(handler);
 function checkoutPage(pay){ return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Checkout — Hasan Pay (Test)</title><style>body{font-family:system-ui;max-width:420px;margin:40px auto;padding:16px}button{width:100%;padding:14px;border:0;border-radius:10px;background:#e2136e;color:#fff;font-size:16px}.n{background:#f6921e}input{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}.card{border:1px solid #ddd;border-radius:14px;padding:20px}</style></head>
 <body><div class="card"><h2>💳 Hasan Pay <small>(TEST MODE)</small></h2>
@@ -103,4 +104,4 @@ function checkoutPage(pay){ return `<!doctype html><html lang="bn"><head><meta c
 <input id="t" placeholder="TrxID e.g. DEMO1234"><button onclick="pay()">Verify & Pay</button><p id="msg"></p></div>
 <script>async function pay(){const r=await fetch('/api/checkout/${pay.id}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:document.querySelector('input[name=m]:checked').value,trxid:document.getElementById('t').value})});const d=await r.json();document.getElementById('msg').textContent=(r.ok?'✅ ':'❌ ')+d.message;}</script></body></html>`; }
 if(require.main===module) server.listen(PORT,()=>console.log(`Hasan Pay (TEST) http://localhost:${PORT}`));
-module.exports = server;
+module.exports = server; module.exports.handler = handler;
